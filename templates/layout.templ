@@ -1,0 +1,115 @@
+package templates
+
+templ Layout(title string) {
+	<!DOCTYPE html>
+	<html lang="ja">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href="/static/styles.css"/>
+			<script src="https://unpkg.com/htmx.org@1.9.10"></script>
+		</head>
+		<body>
+			<main>
+				{ children... }
+			</main>
+			<script>
+				// ブラウザ通知の許可を求める
+				if ("Notification" in window && Notification.permission === "default") {
+					Notification.requestPermission();
+				}
+
+				// 音声通知用のAudioContext
+				let audioContext = null;
+
+				function playNotificationSound() {
+					if (!audioContext) {
+						audioContext = new (window.AudioContext || window.webkitAudioContext)();
+					}
+
+					const oscillator = audioContext.createOscillator();
+					const gainNode = audioContext.createGain();
+
+					oscillator.connect(gainNode);
+					gainNode.connect(audioContext.destination);
+
+					oscillator.frequency.value = 800;
+					oscillator.type = 'sine';
+
+					gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+					gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+
+					oscillator.start(audioContext.currentTime);
+					oscillator.stop(audioContext.currentTime + 0.5);
+
+					// 2音目
+					setTimeout(() => {
+						const osc2 = audioContext.createOscillator();
+						const gain2 = audioContext.createGain();
+						osc2.connect(gain2);
+						gain2.connect(audioContext.destination);
+						osc2.frequency.value = 1000;
+						osc2.type = 'sine';
+						gain2.gain.setValueAtTime(0.3, audioContext.currentTime);
+						gain2.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+						osc2.start(audioContext.currentTime);
+						osc2.stop(audioContext.currentTime + 0.5);
+					}, 200);
+				}
+
+				function showBrowserNotification(phase) {
+					if ("Notification" in window && Notification.permission === "granted") {
+						const title = phase === "focus" ? "フォーカス完了!" : "休憩終了!";
+						const body = phase === "focus" ? "休憩時間です。リフレッシュしましょう。" : "次のフォーカスセッションを始めましょう!";
+						new Notification(title, { body: body, icon: "🎯" });
+					}
+				}
+
+				// SSE接続
+				document.addEventListener("DOMContentLoaded", function() {
+					const evtSource = new EventSource("/timer/events");
+
+					evtSource.addEventListener("timer", function(event) {
+						const data = JSON.parse(event.data);
+
+						// 時間表示を更新
+						const timeEl = document.getElementById("time");
+						if (timeEl) {
+							timeEl.textContent = data.time;
+						}
+
+						// 完了回数を更新
+						const countEl = document.getElementById("completed-count");
+						if (countEl) {
+							countEl.textContent = data.completed;
+						}
+
+						// フェーズラベルを更新
+						const phaseEl = document.querySelector(".phase-label");
+						if (phaseEl) {
+							phaseEl.textContent = data.phaseLabel;
+						}
+
+						// コンテナのクラスを更新
+						const container = document.querySelector(".timer-container");
+						if (container) {
+							container.classList.remove("focus", "break");
+							container.classList.add(data.phase);
+						}
+					});
+
+					evtSource.addEventListener("phase-complete", function(event) {
+						const data = JSON.parse(event.data);
+						playNotificationSound();
+						showBrowserNotification(data.phase);
+					});
+
+					evtSource.onerror = function() {
+						console.log("SSE connection error, will retry...");
+					};
+				});
+			</script>
+		</body>
+	</html>
+}

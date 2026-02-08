@@ -1,0 +1,15 @@
+# Binary
+focus-timer
+
+# Generated templ files
+*_templ.go
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,250 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: linear-gradient(135deg, #0a1628 0%, #1a365d 50%, #234e82 100%);
+    min-height: 100vh;
+    color: #fff;
+}
+
+main {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.container {
+    text-align: center;
+    padding: 2rem;
+    max-width: 500px;
+    width: 100%;
+}
+
+h1 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #60a5fa;
+}
+
+.mode-selector {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
+}
+
+.mode-btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+    border: 2px solid #60a5fa;
+    background: transparent;
+    color: #60a5fa;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.mode-btn:hover {
+    background: rgba(96, 165, 250, 0.2);
+}
+
+.mode-btn.active {
+    background: #3b82f6;
+    color: #fff;
+}
+
+.timer-container {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    margin-bottom: 2rem;
+    transition: background 0.5s ease;
+}
+
+.timer-container.focus {
+    border: 3px solid #60a5fa;
+    background: rgba(96, 165, 250, 0.1);
+}
+
+.timer-container.break {
+    border: 3px solid #34d399;
+    background: rgba(52, 211, 153, 0.1);
+}
+
+.phase-label {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.timer-container.focus .phase-label {
+    color: #60a5fa;
+}
+
+.timer-container.break .phase-label {
+    color: #34d399;
+}
+
+.time-display {
+    font-size: 6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 1rem;
+    color: #fff;
+    text-shadow: 0 0 40px rgba(96, 165, 250, 0.4);
+}
+
+.timer-container.break .time-display {
+    text-shadow: 0 0 40px rgba(52, 211, 153, 0.4);
+}
+
+.mode-label {
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 2rem;
+}
+
+.controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.control-btn {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: 600;
+}
+
+.control-btn.start {
+    background: #4ecca3;
+    color: #1a1a2e;
+}
+
+.control-btn.start:hover {
+    background: #3db892;
+    transform: translateY(-2px);
+}
+
+.control-btn.pause {
+    background: #f39c12;
+    color: #1a1a2e;
+}
+
+.control-btn.pause:hover {
+    background: #d68910;
+    transform: translateY(-2px);
+}
+
+.control-btn.reset {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.control-btn.reset:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.history {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 1.5rem;
+}
+
+.history h2 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.history p {
+    font-size: 1rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.history .count {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #60a5fa;
+}
+
+.week-history {
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+}
+
+.week-history h2 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.week-chart {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    height: 140px;
+    gap: 0.5rem;
+}
+
+.day-bar {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.bar-fill {
+    width: 100%;
+    max-width: 40px;
+    background: linear-gradient(180deg, #3b82f6 0%, #60a5fa 100%);
+    border-radius: 4px 4px 0 0;
+    min-height: 0;
+    transition: height 0.3s ease;
+}
+
+.bar-count {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #fff;
+    margin-top: 0.5rem;
+}
+
+.bar-date {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.6);
+    margin-top: 0.25rem;
+}
+
+@media (max-width: 480px) {
+    .time-display {
+        font-size: 4rem;
+    }
+
+    .control-btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+
+    .mode-btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+}

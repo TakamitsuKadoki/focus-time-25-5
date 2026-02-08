@@ -1,0 +1,48 @@
+package templates
+
+import "focus-timer/timer"
+
+templ TimerDisplay(status timer.TimerStatus) {
+	<div class={ "timer-container", string(status.Phase) }>
+		<div class="phase-label">{ status.PhaseLabel() }</div>
+		<div class="time-display" id="time" sse-swap="timer">
+			{ status.FormattedTime() }
+		</div>
+		<div class="mode-label">{ status.ModeLabel() }</div>
+
+		<div class="controls">
+			if status.IsStopped() || status.IsPaused() {
+				<button
+					class="control-btn start"
+					hx-post="/timer/start"
+					hx-target="#timer-display"
+					hx-swap="innerHTML"
+				>
+					if status.IsPaused() {
+						再開
+					} else {
+						開始
+					}
+				</button>
+			}
+			if status.IsRunning() {
+				<button
+					class="control-btn pause"
+					hx-post="/timer/pause"
+					hx-target="#timer-display"
+					hx-swap="innerHTML"
+				>
+					一時停止
+				</button>
+			}
+			<button
+				class="control-btn reset"
+				hx-post="/timer/reset"
+				hx-target="#timer-display"
+				hx-swap="innerHTML"
+			>
+				リセット
+			</button>
+		</div>
+	</div>
+}

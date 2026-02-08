@@ -1,0 +1,77 @@
+package templates
+
+import "focus-timer/timer"
+
+templ Index(status timer.TimerStatus) {
+	@Layout("集中タイマー") {
+		<div class="container">
+			<h1>集中タイマー</h1>
+
+			<div class="mode-selector">
+				<button
+					class={ "mode-btn", templ.KV("active", status.Mode == timer.ModePomodoro) }
+					hx-post="/timer/mode?mode=pomodoro"
+					hx-target="#timer-display"
+					hx-swap="innerHTML"
+				>
+					ポモドーロ (25/5)
+				</button>
+				<button
+					class={ "mode-btn", templ.KV("active", status.Mode == timer.Mode5217) }
+					hx-post="/timer/mode?mode=52-17"
+					hx-target="#timer-display"
+					hx-swap="innerHTML"
+				>
+					52/17
+				</button>
+			</div>
+
+			<div id="timer-display">
+				@TimerDisplay(status)
+			</div>
+
+			<div class="history">
+				<h2>今日のセッション</h2>
+				<p>
+					完了: <span class="count" id="completed-count">{ itoa(status.CompletedCount) }</span> 回
+				</p>
+			</div>
+
+			<div class="week-history">
+				<h2>過去7日間</h2>
+				<div class="week-chart">
+					for _, record := range status.WeekRecords {
+						<div class="day-bar">
+							<div class="bar-fill" style={ "height: " + barHeight(record.Count) + "px" }></div>
+							<span class="bar-count">{ itoa(record.Count) }</span>
+							<span class="bar-date">{ record.Date }</span>
+						</div>
+					}
+				</div>
+			</div>
+		</div>
+	}
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	result := ""
+	for n > 0 {
+		result = string(rune('0'+n%10)) + result
+		n /= 10
+	}
+	return result
+}
+
+func barHeight(count int) string {
+	height := count * 20
+	if height > 100 {
+		height = 100
+	}
+	if height < 4 && count > 0 {
+		height = 4
+	}
+	return itoa(height)
+}
